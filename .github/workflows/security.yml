@@ -1,0 +1,48 @@
+# security.yml — las tres lentes de auditoría para PHP
+# Va en .github/workflows/security.yml
+# CodeQL no analiza PHP: para SAST se usa Semgrep.
+name: Security
+
+on:
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "0 9 * * 1"   # lunes 09:00 UTC (06:00 en Argentina)
+
+permissions:
+  contents: read
+
+jobs:
+  sast:                     # Lente 1 · análisis estático del código
+    runs-on: ubuntu-latest
+    container:
+      image: semgrep/semgrep
+    steps:
+      - uses: actions/checkout@v4
+      - name: Semgrep (PHP, JavaScript y secretos)
+        run: semgrep scan --config p/php --config p/javascript --config p/secrets --error
+
+  dependencies:             # Lente 2 · dependencias de terceros (SCA)
+    # Hoy el proyecto no tiene dependencias (PHP y JS sin librerías).
+    # Este job queda para que cualquier dependencia nueva que proponga el agente
+    # se revise en el Pull Request antes del merge.
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/dependency-review-action@v4
+        with:
+          fail-on-severity: high
+
+  secrets:                  # Lente 3 · secretos en el código y en el historial
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0      # historial completo
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

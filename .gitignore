@@ -1,0 +1,6 @@
+# Configuración local del Host (VS Code): no se versiona
+.vscode/
+# Variables de entorno con credenciales
+.env
+# Credenciales de la base: se versiona base_datos.ejemplo.php, no el archivo real
+configuracion/base_datos.php

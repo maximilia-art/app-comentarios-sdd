@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Comentarios</title>
+    <link rel="stylesheet" href="css/estilos.css">
+    <script src="js/app.js" defer></script>
+</head>
+<body>
+    <header>
+        <h1>Comentarios</h1>
+    </header>
+
+    <main>
+        <section aria-labelledby="titulo-nuevo-comentario">
+            <h2 id="titulo-nuevo-comentario">Dejá tu comentario</h2>
+            <form id="formulario-comentario">
+                <label for="autor-comentario">Nombre</label>
+                <input id="autor-comentario" name="autor" type="text">
+
+                <label for="contenido-comentario">Comentario</label>
+                <textarea id="contenido-comentario" name="contenido"></textarea>
+
+                <button type="submit">Publicar comentario</button>
+            </form>
+        </section>
+
+        <section aria-labelledby="titulo-listado">
+            <h2 id="titulo-listado">Comentarios publicados</h2>
+            <p id="lista-vacia">Aún no hay comentarios. ¡Sé el primero!</p>
+            <p id="mensaje-listado" role="status" aria-live="polite" hidden></p>
+            <div id="listado-comentarios"></div>
+        </section>
+    </main>
+
+    <template id="plantilla-comentario">
+        <article>
+            <h3 data-campo="autor"></h3>
+            <p data-campo="contenido"></p>
+            <time data-campo="fechaCreacion"></time>
+
+            <section aria-label="Respuestas">
+                <div data-campo="respuestas">
+                    <template data-plantilla="respuesta">
+                        <article>
+                            <h4 data-campo="autor"></h4>
+                            <p data-campo="contenido"></p>
+                            <time data-campo="fechaCreacion"></time>
+                        </article>
+                    </template>
+                </div>
+                <form data-formulario="respuesta">
+                    <label data-label="autor-respuesta">Nombre</label>
+                    <input name="autor" type="text">
+
+                    <label data-label="contenido-respuesta">Respuesta</label>
+                    <textarea name="contenido"></textarea>
+
+                    <button type="submit">Responder</button>
+                    <p data-campo="mensaje" role="alert" hidden></p>
+                </form>
+            </section>
+        </article>
+    </template>
+</body>
+</html>

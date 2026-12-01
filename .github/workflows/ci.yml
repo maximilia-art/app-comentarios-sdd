@@ -1,0 +1,58 @@
+# ci.yml — App de Comentarios SDD (PHP + JavaScript, sin librerías)
+# Va en .github/workflows/ci.yml
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:            # mínimo privilegio: el token solo lee el repo
+  contents: read
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.2"
+          tools: none
+
+      - name: Sintaxis PHP (php -l en todos los archivos)
+        run: find . -name "*.php" -not -path "./.git/*" -print0 | xargs -0 -n1 php -l
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Sintaxis JavaScript (node --check)
+        run: find web/js -name "*.js" -print0 | xargs -0 -n1 node --check
+
+      - name: Pruebas automáticas (convención del proyecto)
+        # Cada prueba es php pruebas/<nombre>_test.php, imprime OK / FALLA / PENDIENTE
+        # y termina con código 1 si hay alguna FALLA (eso es lo que pone el job en rojo).
+        run: |
+          shopt -s nullglob
+          pruebas=(pruebas/*_test.php)
+          if [ ${#pruebas[@]} -eq 0 ]; then
+            echo "PENDIENTE: todavía no hay pruebas en pruebas/"
+            exit 0
+          fi
+          for p in "${pruebas[@]}"; do
+            echo "== $p"
+            php "$p"
+          done
+
+  # Approval gate: el job no arranca hasta que el revisor del environment
+  # "production" lo apruebe en GitHub (Settings → Environments).
+  deploy-production:
+    needs: [quality]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - run: echo "Desplegar a producción (se completa en la Semana 12)"
