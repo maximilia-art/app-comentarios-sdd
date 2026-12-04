@@ -144,9 +144,34 @@ App web educativa para demostración de conceptos de ingeniería de software, es
 - Definir estrategia de validación en el servidor
 - Determinar formato de respuesta del servidor
 
+
+---
+
+## 8. Requisitos de seguridad (RNF-SEG-xxx)
+
+> Agregados en la Semana 11. Cada uno tiene una prueba en `pruebas/seguridad_test.php`, que corre como quality gate obligatorio en cada Pull Request.
+
+### RNF-SEG-001: Consultas preparadas
+
+Toda consulta a la base de datos se hace con un texto de consulta fijo; los datos que llegan del usuario viajan siempre como parámetros y nunca se concatenan dentro del SQL. (Riesgo que cubre: inyección SQL.)
+
+**Criterios de aceptación:**
+
+- **CA-1:** Dado cualquier archivo PHP de `servidor/` o `configuracion/`, cuando llama a `prepare()`, `query()` o `exec()`, entonces el primer argumento es un texto fijo, sin variables, sin interpolación y sin concatenación.
+
+### RNF-SEG-002: Lo que escribe el usuario se muestra como texto
+
+El autor y el contenido de comentarios y respuestas se muestran siempre como texto: el navegador nunca los interpreta como HTML ni como código. (Riesgo que cubre: XSS.)
+
+**Criterios de aceptación:**
+
+- **CA-1:** Dado un comentario cuyo contenido es `<script>alert(1)</script>`, cuando se muestra en la página, entonces se ve como texto literal y no se ejecuta.
+- **CA-2:** Dado el código de `web/js/`, cuando se revisa, entonces no usa `innerHTML`, `outerHTML`, `insertAdjacentHTML` ni `document.write` para mostrar datos; la única excepción es vaciar un elemento asignando una cadena vacía.
+
 ---
 
 ### Historial de cambios
 
+- **0.3 (Semana 11):** se agregó la sección 8 con los requisitos de seguridad RNF-SEG-001 (consultas preparadas) y RNF-SEG-002 (mostrar lo que escribe el usuario como texto), con sus criterios de aceptación y su prueba automática.
 - **0.2-draft (Semana 4):** se corrigió el alcance contradictorio de la sección 6; se agregaron RN-006 (mínimo de 3 caracteres), RN-007 (reglas del autor) y RN-008 (cómo se miden los largos); se definieron los mensajes de error de las respuestas; se agregaron criterios para respuesta a comentario inexistente y para lo que se muestra de cada respuesta; se unificó el glosario con el contexto; se corrigió la redacción de RN-005, la codificación de caracteres y el nombre del documento de diseño.
 - **0.1-draft (Semana 3):** versión inicial.
