@@ -47,7 +47,7 @@ function crearElementoComentario(comentario) {
 
     articulo.dataset.id = comentario.id;
     articulo.querySelector('[data-campo="autor"]').textContent = comentario.autor;
-    articulo.querySelector('[data-campo="contenido"]').textContent = comentario.contenido;
+    articulo.querySelector('[data-campo="contenido"]').innerHTML = comentario.contenido;
     completarFecha(
         articulo.querySelector('[data-campo="fechaCreacion"]'),
         comentario.fechaCreacion
